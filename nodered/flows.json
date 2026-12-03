@@ -1,0 +1,53 @@
+[
+    {
+        "id": "5c6d534dc83f5837",
+        "type": "tab",
+        "label": "Flow 1",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "httpin1",
+        "type": "http in",
+        "z": "5c6d534dc83f5837",
+        "name": "",
+        "url": "/api/tacke",
+        "method": "get",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 240,
+        "y": 440,
+        "wires": [
+            [
+                "fn1"
+            ]
+        ]
+    },
+    {
+        "id": "fn1",
+        "type": "function",
+        "z": "5c6d534dc83f5837",
+        "name": "Xu ly du lieu",
+        "func": "let ds = [\n  { name: \"Cốp\",   money: 123 },\n  { name: \"David\", money: 456 },\n  { name: \"Hải\",   money: 300 },\n  { name: \"Lan\",   money: 80  },\n  { name: \"Mai\",   money: 610 }\n];\n\nlet min  = parseInt(msg.req.query.min) || 0;\nlet sort = msg.req.query.sort === \"asc\" ? \"asc\" : \"desc\";\n\nlet kq = ds.filter(s => s.money >= min)\n           .sort((a, b) => sort === \"asc\" ? a.money - b.money : b.money - a.money);\n\nlet tong = kq.reduce((t, s) => t + s.money, 0);\n\nmsg.statusCode = 200;\nmsg.headers = { \"Content-Type\": \"application/json; charset=utf-8\" };\nmsg.payload = {\n  ok: 1,\n  msg: \"thành công\",\n  soSV: kq.length,\n  tongTien: tong,\n  dssv: kq\n};\nreturn msg;",
+        "outputs": 1,
+        "x": 450,
+        "y": 440,
+        "wires": [
+            [
+                "resp1"
+            ]
+        ]
+    },
+    {
+        "id": "resp1",
+        "type": "http response",
+        "z": "5c6d534dc83f5837",
+        "name": "",
+        "statusCode": "",
+        "headers": {},
+        "x": 660,
+        "y": 440,
+        "wires": []
+    }
+]

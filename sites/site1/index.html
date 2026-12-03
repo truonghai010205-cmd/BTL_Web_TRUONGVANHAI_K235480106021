@@ -3,20 +3,65 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Website 1 - BTL Lập trình Web</title>
+  <title>Website 1 - TRƯƠNG VĂN HẢI</title>
   <style>
-    body { font-family: Arial, sans-serif; background: #f0f4ff; display: flex; justify-content: center; padding: 60px; }
-    .card { background: #fff; padding: 32px 48px; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.15); text-align: center; }
-    h1 { color: #1a56db; }
+    body{font-family:Arial,sans-serif;background:#f4f6f9;padding:30px}
+    .card{background:#fff;padding:25px 35px;border-radius:12px;box-shadow:0 2px 10px #0002;max-width:700px;margin:auto}
+    h1{color:#198754}
+    table{width:100%;border-collapse:collapse;margin-top:15px}
+    th,td{border:1px solid #ccc;padding:8px;text-align:left}
+    th{background:#198754;color:#fff}
+    input,select,button{padding:8px;margin-right:6px}
+    .stat{font-weight:bold;margin:10px 0}
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>WEBSITE 1</h1>
-    <p><b>Họ tên:</b> TRƯƠNG VĂN HẢI</p>
-    <p><b>Mã sinh viên:</b> K235480106021</p>
-    <p><b>Lớp:</b> K59.KTP.K01</p>
-    <p><b>Môn:</b> LẬP TRÌNH WEB</p>
-  </div>
+<div class="card">
+  <h1>WEBSITE 1 - BÀI TẬP LỚN</h1>
+  <p><b>TRƯƠNG VĂN HẢI</b> | K235480106021 | K59.KTP.K01 | LẬP TRÌNH WEB</p>
+  <hr>
+  <label>Số tiền tối thiểu</label>
+  <input type="number" id="min" value="0">
+  <select id="sort">
+    <option value="desc">Giảm dần</option>
+    <option value="asc">Tăng dần</option>
+  </select>
+  <button onclick="loadData()">Tải dữ liệu</button>
+  <p class="stat" id="stat"></p>
+  <table id="tbl" hidden>
+    <thead><tr><th>STT</th><th>Họ tên</th><th>Số tiền</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <p id="status"></p>
+</div>
+
+<script>
+async function loadData() {
+  const min  = document.getElementById("min").value || 0;
+  const sort = document.getElementById("sort").value;
+  const status = document.getElementById("status");
+  const tbl = document.getElementById("tbl");
+  try {
+    const res = await fetch(`/api/tacke?min=${min}&sort=${sort}`);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    if (data.ok !== 1) throw new Error(data.msg);
+
+    document.getElementById("stat").textContent =
+      `Số SV: ${data.soSV} | Tổng tiền: ${data.tongTien}`;
+    const tbody = tbl.querySelector("tbody");
+    tbody.innerHTML = "";
+    data.dssv.forEach((sv, i) => {
+      tbody.insertAdjacentHTML("beforeend",
+        `<tr><td>${i + 1}</td><td>${sv.name}</td><td>${sv.money}</td></tr>`);
+    });
+    tbl.hidden = false;
+    status.textContent = "";
+  } catch (e) {
+    status.textContent = "Lỗi: " + e.message;
+  }
+}
+loadData();
+</script>
 </body>
 </html>
