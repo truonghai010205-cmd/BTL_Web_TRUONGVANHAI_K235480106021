@@ -1,0 +1,50 @@
+services:
+  nginx:
+    image: nginx:alpine
+    container_name: btl_nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./sites:/usr/share/nginx/sites:ro
+    depends_on:
+      - nodered
+    networks: [btlnet]
+
+  nodered:
+    image: nodered/node-red:latest
+    container_name: btl_nodered
+    restart: unless-stopped
+    environment:
+      - TZ=Asia/Ho_Chi_Minh
+    volumes:
+      - ./nodered:/data
+    ports:
+      - "1880:1880"
+    networks: [btlnet]
+
+  mariadb:
+    image: mariadb:11
+    container_name: btl_mariadb
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    volumes:
+      - ./mariadb:/var/lib/mysql
+    networks: [btlnet]
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: btl_phpmyadmin
+    restart: unless-stopped
+    environment:
+      PMA_HOST: mariadb
+    ports:
+      - "8080:80"
+    depends_on:
+      - mariadb
+    networks: [btlnet]
+
+networks:
+  btlnet:
